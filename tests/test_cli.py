@@ -61,7 +61,7 @@ def test_process_emits_not_implemented_json() -> None:
     )
 
     assert result.exit_code == 0
-    payload = json.loads(result.output)
+    payload = json.loads(result.output.splitlines()[-1])
     assert payload["status"] == "not_implemented"
     assert payload["advisory_id"] == "TEST-001"
     assert payload["upstream"] == "test/repo"
@@ -71,4 +71,5 @@ def test_non_process_stubs_exit_one() -> None:
     result = runner.invoke(app, ["validate"])
 
     assert result.exit_code == 1
-    assert result.output.strip() == "not implemented"
+    assert result.output.splitlines()[-1] == "not implemented"
+    assert "stub command invoked" in result.output

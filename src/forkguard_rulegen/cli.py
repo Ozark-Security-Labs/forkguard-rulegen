@@ -17,15 +17,40 @@
 from pathlib import Path
 from typing import Annotated, cast
 
+import structlog
 import typer
 
+from forkguard_rulegen.config import load_config
 from forkguard_rulegen.ipc.schemas import OutputFormat, ProcessInput, ProcessOutput
+from forkguard_rulegen.logging import setup as setup_logging
 
 app = typer.Typer(help="Generate and manage ForkGuard Semgrep rule registries.")
+_logger: structlog.BoundLogger | None = None
 
 
-def _not_implemented() -> None:
+@app.callback()
+def configure_logging(
+    log_level: Annotated[str | None, typer.Option("--log-level", help="Log level.")] = None,
+    log_format: Annotated[str | None, typer.Option("--log-format", help="Log format.")] = None,
+) -> None:
+    """Initialize project-wide structured logging."""
+    global _logger
+    config = load_config()
+    _logger = setup_logging(log_level or config.log_level, log_format or config.log_format)
+
+
+def get_logger() -> structlog.BoundLogger:
+    """Return the configured CLI logger."""
+    global _logger
+    if _logger is None:
+        config = load_config()
+        _logger = setup_logging(config.log_level, config.log_format)
+    return _logger
+
+
+def _not_implemented(command: str) -> None:
     """Emit the standardized stub response and exit as unimplemented."""
+    get_logger().info("stub command invoked", command=command, status="not_implemented")
     typer.echo("not implemented")
     raise typer.Exit(1)
 
@@ -60,6 +85,7 @@ def process(
         manual_review_needed=False,
         errors=[],
     )
+    get_logger().info("stub command invoked", command="process", status="not_implemented")
     typer.echo(output.model_dump_json())
 
 
@@ -73,7 +99,7 @@ def validate(
     ] = None,
 ) -> None:
     """Validate generated Semgrep rules."""
-    _not_implemented()
+    _not_implemented("validate")
 
 
 @app.command()
@@ -83,7 +109,7 @@ def author(
     ] = None,
 ) -> None:
     """Author or edit hand-written rule templates."""
-    _not_implemented()
+    _not_implemented("author")
 
 
 @app.command()
@@ -93,7 +119,7 @@ def library(
     ] = False,
 ) -> None:
     """Inspect the template library."""
-    _not_implemented()
+    _not_implemented("library")
 
 
 @app.command()
@@ -103,7 +129,7 @@ def registry(
     ] = None,
 ) -> None:
     """Inspect or publish registry artifacts."""
-    _not_implemented()
+    _not_implemented("registry")
 
 
 @app.command()
@@ -113,7 +139,7 @@ def review(
     ] = None,
 ) -> None:
     """Work with manual-review queue items."""
-    _not_implemented()
+    _not_implemented("review")
 
 
 @app.command()
@@ -123,7 +149,7 @@ def submit(
     ] = None,
 ) -> None:
     """Submit generated rules for upstream review."""
-    _not_implemented()
+    _not_implemented("submit")
 
 
 @app.command()
@@ -133,7 +159,7 @@ def revalidate(
     ] = None,
 ) -> None:
     """Re-run validation for existing rules."""
-    _not_implemented()
+    _not_implemented("revalidate")
 
 
 @app.command()
@@ -143,7 +169,7 @@ def stats(
     ] = None,
 ) -> None:
     """Show rule generation and registry statistics."""
-    _not_implemented()
+    _not_implemented("stats")
 
 
 @app.command()
@@ -153,7 +179,7 @@ def analyze(
     ] = None,
 ) -> None:
     """Analyze repository diffs for rule generation."""
-    _not_implemented()
+    _not_implemented("analyze")
 
 
 @app.command()
@@ -163,7 +189,7 @@ def batch(
     ] = None,
 ) -> None:
     """Process a batch input file."""
-    _not_implemented()
+    _not_implemented("batch")
 
 
 @app.command(name="process-all")
@@ -176,7 +202,7 @@ def process_all(
     ] = None,
 ) -> None:
     """Process all advisory inputs in a directory."""
-    _not_implemented()
+    _not_implemented("process-all")
 
 
 def main() -> None:
