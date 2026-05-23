@@ -51,6 +51,7 @@ def setup(level: str, format: str = "json") -> structlog.BoundLogger:
         case _:
             raise ValueError(f"unsupported log format: {format}")
 
+    structlog.reset_defaults()
     stdlib_logging.basicConfig(
         format="%(message)s",
         level=LOG_LEVELS[normalized_level],
@@ -61,6 +62,10 @@ def setup(level: str, format: str = "json") -> structlog.BoundLogger:
         processors=processors,
         wrapper_class=structlog.make_filtering_bound_logger(LOG_LEVELS[normalized_level]),
         logger_factory=structlog.stdlib.LoggerFactory(),
-        cache_logger_on_first_use=True,
+        cache_logger_on_first_use=False,
     )
+    project_logger = stdlib_logging.getLogger("forkguard_rulegen")
+    project_logger.handlers.clear()
+    project_logger.propagate = True
+    project_logger.setLevel(LOG_LEVELS[normalized_level])
     return cast(structlog.BoundLogger, structlog.get_logger("forkguard_rulegen"))

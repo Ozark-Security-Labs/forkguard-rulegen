@@ -13,18 +13,30 @@
 # limitations under the License.
 
 import json
+import subprocess
+import sys
 
 import pytest
 
 from forkguard_rulegen.logging import setup
 
 
-def test_setup_emits_json_to_stderr(capsys: pytest.CaptureFixture[str]) -> None:
-    logger = setup("info")
+def test_setup_emits_json_to_stderr() -> None:
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            (
+                "from forkguard_rulegen.logging import setup; "
+                "setup('info').info('test event', component='unit')"
+            ),
+        ],
+        capture_output=True,
+        check=True,
+        text=True,
+    )
 
-    logger.info("test event", component="unit")
-
-    event = json.loads(capsys.readouterr().err)
+    event = json.loads(result.stderr)
     assert event["event"] == "test event"
     assert event["component"] == "unit"
     assert event["level"] == "info"
