@@ -1,0 +1,41 @@
+{
+  "additionalProperties": false,
+  "description": "Top-level registry index.",
+  "properties": {
+    "advisory_count": {
+      "minimum": 0,
+      "title": "Advisory Count",
+      "type": "integer"
+    },
+    "generated_at": {
+      "format": "date-time",
+      "title": "Generated At",
+      "type": "string"
+    },
+    "rule_count": {
+      "minimum": 0,
+      "title": "Rule Count",
+      "type": "integer"
+    },
+    "schema_version": {
+      "default": "1.0.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "upstreams": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "description": "Mapping from upstream name to its index.json path.",
+      "title": "Upstreams",
+      "type": "object"
+    }
+  },
+  "required": [
+    "generated_at",
+    "advisory_count",
+    "rule_count"
+  ],
+  "title": "Manifest",
+  "type": "object"
+}

@@ -16,15 +16,10 @@
 
 from pathlib import Path
 
-from forkguard_rulegen.ipc.schemas import export_ipc_schemas
+from forkguard_rulegen.schema_export import export_schemas
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
 
-def export_schemas(project_root: Path = PROJECT_ROOT) -> None:
-    """Export all currently implemented schemas."""
-    export_ipc_schemas(project_root)
-
-
 if __name__ == "__main__":
-    export_schemas()
+    export_schemas(PROJECT_ROOT)
