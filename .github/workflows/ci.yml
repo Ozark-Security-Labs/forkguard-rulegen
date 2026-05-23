@@ -9,13 +9,20 @@ permissions:
   contents: read
 
 jobs:
-  bootstrap:
+  python:
     runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
-      - name: Validate bootstrap files
-        run: |
-          test -f README.md
-          test -f LICENSE
-          test -d docs
-          test -f .deterministic-deps.yml
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405
+        with:
+          python-version: ${{ matrix.python-version }}
+      - uses: astral-sh/setup-uv@08807647e7069bb48b6ef5acd8ec9567f424441b
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run mypy src/forkguard_rulegen
+      - run: uv run pytest
