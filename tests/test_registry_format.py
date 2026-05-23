@@ -77,11 +77,46 @@ def test_registry_models_reject_unknown_fields() -> None:
         )
 
 
+def test_registry_models_reject_unsafe_paths() -> None:
+    with pytest.raises(ValidationError):
+        RuleMetadata(
+            path="../../outside.yaml",
+            layer="TEMPLATE",
+            language="c",
+            validation="PASSED",
+        )
+
+    with pytest.raises(ValidationError):
+        Manifest(
+            generated_at=datetime(2026, 1, 1, tzinfo=UTC),
+            upstreams={"test/repo": "/absolute/index.json"},
+            advisory_count=0,
+            rule_count=0,
+        )
+
+
+def test_registry_models_reject_wrong_schema_version() -> None:
+    with pytest.raises(ValidationError):
+        Manifest(
+            schema_version="2.0.0",
+            generated_at=datetime(2026, 1, 1, tzinfo=UTC),
+            advisory_count=0,
+            rule_count=0,
+        )
+
+
 def test_registry_schema_export_writes_canonical_and_go_copy(tmp_path: Path) -> None:
     export_schemas(tmp_path)
 
     registry_schema = json.loads((tmp_path / "schemas/registry-v1.json").read_text())
     go_copy = json.loads((tmp_path / "api/registry-schema.json").read_text())
 
-    assert registry_schema["title"] == "Manifest"
+    assert registry_schema["title"] == "ForkGuardRegistryV1"
+    assert set(registry_schema["$defs"]) == {
+        "AdvisoryEntry",
+        "Manifest",
+        "RuleMetadata",
+        "UpstreamIndex",
+        "ValidationReport",
+    }
     assert go_copy == registry_schema

@@ -1,6 +1,6 @@
 # Registry Format
 
-The rule registry is a signed on-disk directory format written by ForkGuard Rulegen and consumed by the Go CLI. The canonical schema is `schemas/registry-v1.json`. A Go-side copy is published at `api/registry-schema.json` for `Ozark-Security-Labs/forkguard#34`.
+The rule registry is a signed on-disk directory format written by ForkGuard Rulegen and consumed by the Go CLI. The canonical schema is `schemas/registry-v1.json`. A Go-side copy is published at `api/registry-schema.json` for `Ozark-Security-Labs/forkguard#34`. The schema is a union over every v1 document type, so `manifest.json`, per-upstream `index.json`, advisory metadata, rule metadata, and validation reports all share one versioned contract.
 
 ## Version
 
@@ -29,4 +29,6 @@ registry/
 - `RuleMetadata` describes one generated Semgrep rule file, including layer, language, validation status, optional validation report path, checksum, and size.
 - `ValidationReport` records validation status, criteria results, evidence, and generation time.
 
-All registry pydantic models reject unknown fields so the Python writer and Go reader fail closed on unexpected schema drift.
+All registry pydantic models reject unknown fields so the Python writer and Go reader fail closed on unexpected schema drift. Schema version fields are constrained to `1.0.0`.
+
+Registry-local path fields are normalized relative paths. Absolute paths, `.` / `..` segments, backslashes, and control characters are rejected to prevent traversal-sensitive consumers from accepting unsafe registry metadata.
