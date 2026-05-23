@@ -1,0 +1,98 @@
+{
+  "$defs": {
+    "RuleResult": {
+      "additionalProperties": false,
+      "description": "One generated rule returned in the process response.",
+      "properties": {
+        "language": {
+          "minLength": 1,
+          "title": "Language",
+          "type": "string"
+        },
+        "layer": {
+          "enum": [
+            "TEMPLATE",
+            "FUNCTION_BODY",
+            "HAND_AUTHORED"
+          ],
+          "title": "Layer",
+          "type": "string"
+        },
+        "path": {
+          "minLength": 1,
+          "title": "Path",
+          "type": "string"
+        },
+        "validation": {
+          "enum": [
+            "PENDING",
+            "PASSED",
+            "FAILED",
+            "MANUAL_REVIEW",
+            "NOT_RUN"
+          ],
+          "title": "Validation",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "layer",
+        "language",
+        "validation"
+      ],
+      "title": "RuleResult",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "One-line JSON summary emitted on stdout for the Go CLI.",
+  "properties": {
+    "advisory_id": {
+      "minLength": 1,
+      "title": "Advisory Id",
+      "type": "string"
+    },
+    "errors": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Errors",
+      "type": "array"
+    },
+    "manual_review_needed": {
+      "default": false,
+      "title": "Manual Review Needed",
+      "type": "boolean"
+    },
+    "rules_generated": {
+      "items": {
+        "$ref": "#/$defs/RuleResult"
+      },
+      "title": "Rules Generated",
+      "type": "array"
+    },
+    "status": {
+      "enum": [
+        "completed",
+        "failed",
+        "requires_review",
+        "not_implemented"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "upstream": {
+      "minLength": 1,
+      "title": "Upstream",
+      "type": "string"
+    }
+  },
+  "required": [
+    "status",
+    "advisory_id",
+    "upstream"
+  ],
+  "title": "ProcessOutput",
+  "type": "object"
+}
