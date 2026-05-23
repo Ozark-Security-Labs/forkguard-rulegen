@@ -94,6 +94,14 @@ def test_registry_models_reject_unsafe_paths() -> None:
             rule_count=0,
         )
 
+    with pytest.raises(ValidationError):
+        RuleMetadata(
+            path="C:/absolute.yaml",
+            layer="TEMPLATE",
+            language="c",
+            validation="PASSED",
+        )
+
 
 def test_registry_models_reject_wrong_schema_version() -> None:
     with pytest.raises(ValidationError):

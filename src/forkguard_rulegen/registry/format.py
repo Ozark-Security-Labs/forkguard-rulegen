@@ -21,7 +21,7 @@ from pydantic import BaseModel, ConfigDict, Field, TypeAdapter
 
 RegistryVersion = Literal["1.0.0"]
 REGISTRY_FORMAT_VERSION: RegistryVersion = "1.0.0"
-PATH_SEGMENT_PATTERN = r"[A-Za-z0-9_:-](?:[A-Za-z0-9._:-]*[A-Za-z0-9_:-])?"
+PATH_SEGMENT_PATTERN = r"[A-Za-z0-9_-](?:[A-Za-z0-9._-]*[A-Za-z0-9_-])?"
 RELATIVE_PATH_PATTERN = rf"^{PATH_SEGMENT_PATTERN}(?:/{PATH_SEGMENT_PATTERN})*$"
 RelativeRegistryPath = Annotated[
     str,
