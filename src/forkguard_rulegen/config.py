@@ -34,7 +34,6 @@ class Config(BaseSettings):
 
     model_config = SettingsConfigDict(
         env_prefix="FORKGUARD_RULEGEN_",
-        env_file=".env",
         extra="ignore",
     )
 
