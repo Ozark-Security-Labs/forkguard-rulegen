@@ -2,6 +2,16 @@
 .env
 .env.*
 !.env.example
+.venv/
+
+# Python caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
 
 # Editors
 .DS_Store
@@ -20,3 +30,4 @@ deterministic-deps-report/
 # ForkGuard local state
 .forkguard/
 .forkguard-rulegen/
+~/.forkguard-rulegen/

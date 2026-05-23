@@ -1,0 +1,287 @@
+{
+  "$defs": {
+    "AdvisoryEntry": {
+      "additionalProperties": false,
+      "description": "Per-advisory metadata and rule listing.",
+      "properties": {
+        "advisory_id": {
+          "minLength": 1,
+          "title": "Advisory Id",
+          "type": "string"
+        },
+        "errors": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Errors",
+          "type": "array"
+        },
+        "manual_review_needed": {
+          "default": false,
+          "title": "Manual Review Needed",
+          "type": "boolean"
+        },
+        "rules": {
+          "items": {
+            "$ref": "#/$defs/RuleMetadata"
+          },
+          "title": "Rules",
+          "type": "array"
+        },
+        "upstream": {
+          "minLength": 1,
+          "title": "Upstream",
+          "type": "string"
+        },
+        "validation_reports": {
+          "items": {
+            "$ref": "#/$defs/ValidationReport"
+          },
+          "title": "Validation Reports",
+          "type": "array"
+        }
+      },
+      "required": [
+        "advisory_id",
+        "upstream"
+      ],
+      "title": "AdvisoryEntry",
+      "type": "object"
+    },
+    "Manifest": {
+      "additionalProperties": false,
+      "description": "Top-level registry index.",
+      "properties": {
+        "advisory_count": {
+          "minimum": 0,
+          "title": "Advisory Count",
+          "type": "integer"
+        },
+        "generated_at": {
+          "format": "date-time",
+          "title": "Generated At",
+          "type": "string"
+        },
+        "rule_count": {
+          "minimum": 0,
+          "title": "Rule Count",
+          "type": "integer"
+        },
+        "schema_version": {
+          "const": "1.0.0",
+          "default": "1.0.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "upstreams": {
+          "additionalProperties": {
+            "description": "Normalized relative registry path; absolute paths, dot segments, backslashes, and control characters are forbidden.",
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_-](?:[A-Za-z0-9._-]*[A-Za-z0-9_-])?(?:/[A-Za-z0-9_-](?:[A-Za-z0-9._-]*[A-Za-z0-9_-])?)*$",
+            "type": "string"
+          },
+          "description": "Mapping from upstream name to its index.json path.",
+          "title": "Upstreams",
+          "type": "object"
+        }
+      },
+      "required": [
+        "generated_at",
+        "advisory_count",
+        "rule_count"
+      ],
+      "title": "Manifest",
+      "type": "object"
+    },
+    "RuleMetadata": {
+      "additionalProperties": false,
+      "description": "Metadata for one generated Semgrep rule file.",
+      "properties": {
+        "language": {
+          "minLength": 1,
+          "title": "Language",
+          "type": "string"
+        },
+        "layer": {
+          "enum": [
+            "TEMPLATE",
+            "FUNCTION_BODY",
+            "HAND_AUTHORED"
+          ],
+          "title": "Layer",
+          "type": "string"
+        },
+        "path": {
+          "description": "Normalized relative registry path; absolute paths, dot segments, backslashes, and control characters are forbidden.",
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9_-](?:[A-Za-z0-9._-]*[A-Za-z0-9_-])?(?:/[A-Za-z0-9_-](?:[A-Za-z0-9._-]*[A-Za-z0-9_-])?)*$",
+          "title": "Path",
+          "type": "string"
+        },
+        "sha256": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "minLength": 64,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sha256"
+        },
+        "size_bytes": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Size Bytes"
+        },
+        "validation": {
+          "enum": [
+            "PENDING",
+            "PASSED",
+            "FAILED",
+            "MANUAL_REVIEW",
+            "NOT_RUN"
+          ],
+          "title": "Validation",
+          "type": "string"
+        },
+        "validation_report_path": {
+          "anyOf": [
+            {
+              "description": "Normalized relative registry path; absolute paths, dot segments, backslashes, and control characters are forbidden.",
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9_-](?:[A-Za-z0-9._-]*[A-Za-z0-9_-])?(?:/[A-Za-z0-9_-](?:[A-Za-z0-9._-]*[A-Za-z0-9_-])?)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Validation Report Path"
+        }
+      },
+      "required": [
+        "path",
+        "layer",
+        "language",
+        "validation"
+      ],
+      "title": "RuleMetadata",
+      "type": "object"
+    },
+    "UpstreamIndex": {
+      "additionalProperties": false,
+      "description": "Per-upstream advisory index.",
+      "properties": {
+        "advisories": {
+          "items": {
+            "$ref": "#/$defs/AdvisoryEntry"
+          },
+          "title": "Advisories",
+          "type": "array"
+        },
+        "generated_at": {
+          "format": "date-time",
+          "title": "Generated At",
+          "type": "string"
+        },
+        "schema_version": {
+          "const": "1.0.0",
+          "default": "1.0.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "upstream": {
+          "minLength": 1,
+          "title": "Upstream",
+          "type": "string"
+        }
+      },
+      "required": [
+        "upstream",
+        "generated_at"
+      ],
+      "title": "UpstreamIndex",
+      "type": "object"
+    },
+    "ValidationReport": {
+      "additionalProperties": false,
+      "description": "Validation evidence for a generated rule.",
+      "properties": {
+        "criteria": {
+          "additionalProperties": {
+            "type": "boolean"
+          },
+          "title": "Criteria",
+          "type": "object"
+        },
+        "evidence": {
+          "additionalProperties": true,
+          "title": "Evidence",
+          "type": "object"
+        },
+        "generated_at": {
+          "format": "date-time",
+          "title": "Generated At",
+          "type": "string"
+        },
+        "rule_path": {
+          "description": "Normalized relative registry path; absolute paths, dot segments, backslashes, and control characters are forbidden.",
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9_-](?:[A-Za-z0-9._-]*[A-Za-z0-9_-])?(?:/[A-Za-z0-9_-](?:[A-Za-z0-9._-]*[A-Za-z0-9_-])?)*$",
+          "title": "Rule Path",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "PENDING",
+            "PASSED",
+            "FAILED",
+            "MANUAL_REVIEW",
+            "NOT_RUN"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "rule_path",
+        "status",
+        "generated_at"
+      ],
+      "title": "ValidationReport",
+      "type": "object"
+    }
+  },
+  "anyOf": [
+    {
+      "$ref": "#/$defs/Manifest"
+    },
+    {
+      "$ref": "#/$defs/UpstreamIndex"
+    },
+    {
+      "$ref": "#/$defs/AdvisoryEntry"
+    },
+    {
+      "$ref": "#/$defs/RuleMetadata"
+    },
+    {
+      "$ref": "#/$defs/ValidationReport"
+    }
+  ],
+  "description": "Union schema for ForkGuard registry v1 documents: manifest.json, per-upstream index.json, advisory metadata, rule metadata, and validation reports.",
+  "title": "ForkGuardRegistryV1"
+}

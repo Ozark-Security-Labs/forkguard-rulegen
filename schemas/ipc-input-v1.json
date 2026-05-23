@@ -1,0 +1,40 @@
+{
+  "additionalProperties": false,
+  "description": "Arguments provided by the Go CLI to `forkguard-rulegen process`.",
+  "properties": {
+    "advisory_id": {
+      "minLength": 1,
+      "title": "Advisory Id",
+      "type": "string"
+    },
+    "output_dir": {
+      "format": "path",
+      "title": "Output Dir",
+      "type": "string"
+    },
+    "output_format": {
+      "const": "json",
+      "default": "json",
+      "title": "Output Format",
+      "type": "string"
+    },
+    "upstream": {
+      "minLength": 1,
+      "title": "Upstream",
+      "type": "string"
+    },
+    "upstream_path": {
+      "format": "path",
+      "title": "Upstream Path",
+      "type": "string"
+    }
+  },
+  "required": [
+    "advisory_id",
+    "upstream",
+    "upstream_path",
+    "output_dir"
+  ],
+  "title": "ProcessInput",
+  "type": "object"
+}
